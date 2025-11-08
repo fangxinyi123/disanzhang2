@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第三章数据可视化平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .nav {
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-button {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .nav-button:hover {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+            transform: translateY(-2px);
+        }
+        
+        .nav-button.active {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+        
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .chart-container {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container.active {
+            display: block;
+        }
+        
+        .chart-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin: 0 auto;
+        }
+        
+        .description {
+            text-align: center;
+            margin-top: 15px;
+            color: #6c757d;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-button {
+                width: 200px;
+            }
+            
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>第三章数据可视化平台</h1>
+            <p>基于Matplotlib图表实现的交互式数据可视化</p>
+        </div>
+        
+        <div class="nav">
+            <div class="nav-buttons">
+                <button class="nav-button active" onclick="showChart('chart1')">正弦余弦曲线</button>
+                <button class="nav-button" onclick="showChart('chart2')">电影票房排行</button>
+                <button class="nav-button" onclick="showChart('chart3')">支付宝月账单</button>
+                <button class="nav-button" onclick="showChart('chart4')">速度与制动距离</button>
+                <button class="nav-button" onclick="showChart('chart5')">英语成绩对比</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- 正弦余弦曲线 -->
+            <div id="chart1" class="chart-container active">
+                <h3 class="chart-title">正弦曲线和余弦曲线</h3>
+                <div class="chart-wrapper">
+                    <canvas id="sinCosChart"></canvas>
+                </div>
+                <p class="description">展示正弦函数和余弦函数在[-π, π]区间内的图像，包含坐标轴标签、标题、图例和网格线</p>
+            </div>
+            
+            <!-- 电影票房排行 -->
+            <div id="chart2" class="chart-container">
+                <h3 class="chart-title">2019年内地电影票房排行榜</h3>
+                <div class="chart-wrapper">
+                    <canvas id="movieChart"></canvas>
+                </div>
+                <p class="description">2019年内地电影票房前15名，展示各电影的总票房数据（单位：亿元）</p>
+            </div>
+            
+            <!-- 支付宝月账单 -->
+            <div id="chart3" class="chart-container">
+                <h3 class="chart-title">支付宝月账单报告</h3>
+                <div class="chart-wrapper">
+                    <canvas id="alipayChart"></canvas>
+                </div>
+                <p class="description">模拟支付宝月账单消费比例分布，包含购物、餐饮、交通等各类消费占比</p>
+            </div>
+            
+            <!-- 速度与制动距离 -->
+            <div id="chart4" class="chart-container">
+                <h3 class="chart-title">汽车速度与制动距离的关系</h3>
+                <div class="chart-wrapper">
+                    <canvas id="speedChart"></canvas>
+                </div>
+                <p class="description">展示不同速度下汽车的制动距离变化规律，包含网格线辅助观察</p>
+            </div>
+            
+            <!-- 英语成绩对比 -->
+            <div id="chart5" class="chart-container">
+                <h3 class="chart-title">高二各班男生、女生英语平均成绩</h3>
+                <div class="chart-wrapper">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+                <p class="description">对比分析高二年级各班男生和女生的英语平均成绩，包含参考线显示全体平均成绩</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 导航切换功能
+        function showChart(chartId) {
+            // 隐藏所有图表容器
+            document.querySelectorAll('.chart-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // 移除所有按钮的active类
+            document.querySelectorAll('.nav-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // 显示选中的图表容器
+            document.getElementById(chartId).classList.add('active');
+            
+            // 为当前按钮添加active类
+            event.target.classList.add('active');
+        }
+
+        // 初始化所有图表
+        window.addEventListener('load', function() {
+            initializeSinCosChart();
+            initializeMovieChart();
+            initializeAlipayChart();
+            initializeSpeedChart();
+            initializeScoreChart();
+        });
+
+        // 1. 正弦余弦曲线图表
+        function initializeSinCosChart() {
+            const ctx = document.getElementById('sinCosChart').getContext('2d');
+            
+            // 生成数据点
+            const xValues = [];
+            const sinValues = [];
+            const cosValues = [];
+            
+            for (let i = -Math.PI; i <= Math.PI; i += 0.1) {
+                xValues.push(i);
+                sinValues.push(Math.sin(i));
+                cosValues.push(Math.cos(i));
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: xValues.map(x => x.toFixed(2)),
+                    datasets: [
+                        {
+                            label: '正弦曲线',
+                            data: sinValues,
+                            borderColor: '#FF6384',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: '余弦曲线',
+                            data: cosValues,
+                            borderColor: '#36A2EB',
+                            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'x轴'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    const x = parseFloat(value);
+                                    if (x === -Math.PI) return '-π';
+                                    if (x === -Math.PI/2) return '-π/2';
+                                    if (x === 0) return '0';
+                                    if (x === Math.PI/2) return 'π/2';
+                                    if (x === Math.PI) return 'π';
+                                    return '';
+                                }
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'y轴'
+                            },
+                            min: -1.5,
+                            max: 1.5
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '正弦曲线和余弦曲线'
+                        },
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. 电影票房排行榜图表
+        function initializeMovieChart() {
+            const ctx = document.getElementById('movieChart').getContext('2d');
+            
+            const movieData = {
+                labels: [
+                    "哪吒之魔童降世", "流浪地球", "复仇者联盟4:终局之战", 
+                    "疯狂的外星人", "飞驰人生", "烈火英雄", "蜘蛛侠:英雄远征", 
+                    "速度与激情:特别行动", "扫毒2天地对决", "大黄蜂", "惊奇队长", 
+                    "比悲伤更悲伤的故事", "哥斯拉2:怪兽之王", "阿丽塔:战斗天使", 
+                    "银河补习班"
+                ],
+                values: [48.57, 46.18, 42.05, 21.83, 17.03, 16.70, 14.01, 13.84, 
+                        12.85, 11.38, 10.25, 9.46, 9.27, 8.88, 8.64]
+            };
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: movieData.labels,
+                    datasets: [{
+                        label: '总票房(亿元)',
+                        data: movieData.values,
+                        backgroundColor: 'rgba(255, 159, 64, 0.8)',
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '总票房(亿元)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '电影名称'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. 支付宝月账单饼图
+        function initializeAlipayChart() {
+            const ctx = document.getElementById('alipayChart').getContext('2d');
+            
+            const billData = {
+                labels: ['购物', '人情往来', '餐饮美食', '通信物流', '生活日用', '交通出行', '休闲娱乐', '其他'],
+                values: [800, 100, 1000, 200, 300, 200, 200, 200],
+                colors: [
+                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
+                    '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+                ]
+            };
+            
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: billData.labels,
+                    datasets: [{
+                        data: billData.values,
+                        backgroundColor: billData.colors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value}元 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. 速度与制动距离散点图
+        function initializeSpeedChart() {
+            const ctx = document.getElementById('speedChart').getContext('2d');
+            
+            const speedData = {
+                speeds: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200],
+                distances: [0.5, 2.0, 4.4, 7.9, 12.3, 17.7, 24.1, 31.5, 39.9, 49.2, 59.5, 70.8, 83.1, 96.4, 110.7, 126.0, 142.2, 159.4, 177.6, 196.8]
+            };
+            
+            new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '制动距离',
+                        data: speedData.speeds.map((speed, index) => ({
+                            x: speed,
+                            y: speedData.distances[index]
+                        })),
+                        backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '速度(km/h)'
+                            },
+                            ticks: {
+                                stepSize: 20
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '制动距离(m)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `速度: ${context.parsed.x}km/h, 制动距离: ${context.parsed.y}m`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 5. 英语成绩对比柱状图
+        function initializeScoreChart() {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            const scoreData = {
+                classes: ['高二1班', '高二2班', '高二3班', '高二4班', '高二5班', '高二6班'],
+                men: [90.5, 89.5, 88.7, 88.5, 85.2, 86.6],
+                women: [92.7, 87.0, 90.5, 85.0, 89.5, 89.8]
+            };
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: scoreData.classes,
+                    datasets: [
+                        {
+                            label: '男生平均成绩',
+                            data: scoreData.men,
+                            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: '女生平均成绩',
+                            data: scoreData.women,
+                            backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: '分数'
+                            },
+                            min: 80,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        annotation: {
+                            annotations: {
+                                line1: {
+                                    type: 'line',
+                                    yMin: 88.5,
+                                    yMax: 88.5,
+                                    borderColor: 'rgb(255, 99, 132)',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    label: {
+                                        content: '全体平均成绩: 88.5',
+                                        enabled: true,
+                                        position: 'end'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
